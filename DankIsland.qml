@@ -187,6 +187,14 @@ DesktopPluginComponent {
             loader.item.toggle()
     }
 
+    // Opens DMS's own Process List modal (sortable by CPU/RAM, kill/force
+    // kill, PID visible) rather than reimplementing a scaled-down version
+    // of it here — same reasoning as reusing AudioSliderRow for the volume
+    // slider elsewhere in this file.
+    function openProcessList() {
+        PopoutService.showProcessListModal()
+    }
+
     // Adopts Spotify as the shown player the moment it registers an MPRIS
     // session after being launched from the dropdown — otherwise you'd have
     // to notice it appeared and switch to it manually.
@@ -340,7 +348,10 @@ DesktopPluginComponent {
     // a full animation-plus-debounce, clipping/glitching every transition.
     // Computing the end state directly instead lets the window resize
     // immediately, with the pill's own animation catching up inside it.
-    readonly property real _targetPillWidth: !expanded ? 150 : (showingMedia ? 360 : 320)
+    // Compact widens 150 -> 195 only while the low-battery warning (see
+    // compactRow) is actually showing, rather than being permanently wider
+    // to make room for something that's usually hidden.
+    readonly property real _targetPillWidth: !expanded ? (BatteryService.isLowBattery ? 195 : 150) : (showingMedia ? 360 : 320)
     readonly property real _targetPillHeight: {
         if (!expanded)
             // Workspace OSD grows the compact pill a bit taller (see the
@@ -1339,6 +1350,25 @@ DesktopPluginComponent {
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
                 }
+
+                // Battery — only shown once it's actually low (see
+                // SettingsData.batteryLowThreshold, DMS's own configurable
+                // threshold for this), so the compact pill isn't permanently
+                // a few pixels wider than it needs to be on a laptop that's
+                // just sitting comfortably charged.
+                DankIcon {
+                    visible: BatteryService.isLowBattery
+                    name: BatteryService.getBatteryIcon()
+                    size: 14
+                    color: BatteryService.isCharging ? "white" : Theme.error
+                }
+                Text {
+                    visible: BatteryService.isLowBattery
+                    text: BatteryService.batteryLevel + "%"
+                    color: BatteryService.isCharging ? "white" : Theme.error
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                }
             }
 
             // Workspace-switch OSD — see _showWorkspaceOsd. Appears directly
@@ -2174,6 +2204,30 @@ DesktopPluginComponent {
                             text: "Drag to move"
                             color: Theme.outlineVariant
                             font.pixelSize: Theme.fontSizeSmall
+                        }
+
+                        // Opens DMS's own Process List modal (sortable
+                        // CPU/RAM, kill/force kill) — see openProcessList.
+                        Rectangle {
+                            Layout.preferredWidth: 36
+                            Layout.preferredHeight: 36
+                            radius: width / 2
+                            color: processListArea.containsMouse ? Theme.withAlpha(root.accentColor, 0.15) : "transparent"
+
+                            DankIcon {
+                                anchors.centerIn: parent
+                                name: "analytics"
+                                size: 20
+                                color: root.accentColor
+                            }
+
+                            MouseArea {
+                                id: processListArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.openProcessList()
+                            }
                         }
 
                         // Opens DMS's own Control Center for everything not
