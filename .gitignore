@@ -1,0 +1,5 @@
+# Claude Code's local tool-permission cache — machine-specific, not shared
+.claude/
+
+# Personal working notes, not part of the published plugin
+HANDOFF.md

@@ -1,0 +1,14 @@
+{
+  "id": "dankIsland",
+  "name": "Dank Island",
+  "description": "A macOS-style Dynamic Island desktop widget with clock, media controls, notifications, quick settings, and workspace switching.",
+  "version": "2.0.0",
+  "author": "lukaskleinhaneveld",
+  "icon": "widgets",
+  "type": "desktop",
+  "capabilities": ["desktop-widget"],
+  "component": "./DankIsland.qml",
+  "settings": "./DankIslandSettings.qml",
+  "requires_dms": ">=1.2.0",
+  "permissions": ["settings_read", "settings_write"]
+}
